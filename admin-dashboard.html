@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة التحكم - التقارير</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .admin-layout {
+      display: flex;
+      min-height: 100vh;
+      background: var(--bg-body);
+    }
+    .admin-sidebar {
+      width: 280px;
+      background: var(--bg-card);
+      border-left: 1px solid var(--border-color);
+      padding: 2rem 1rem;
+      flex-shrink: 0;
+    }
+    .admin-content {
+      flex-grow: 1;
+      padding: 2rem;
+      overflow-y: auto;
+    }
+    .nav-btn {
+      display: block;
+      width: 100%;
+      text-align: right;
+      padding: 1rem;
+      margin-bottom: 0.5rem;
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      font-weight: 600;
+      transition: var(--transition);
+      cursor: pointer;
+      border: none;
+      background: transparent;
+    }
+    .nav-btn:hover {
+      background: var(--green-light);
+      color: var(--primary);
+    }
+    .nav-btn.active {
+      background: var(--primary);
+      color: white;
+    }
+    .admin-section {
+      display: none;
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+    .admin-section.active {
+      display: block;
+    }
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+    .form-control {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      font-size: 1rem;
+      background: var(--bg-body);
+      color: var(--text-main);
+      font-family: inherit;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    .list-item-edit {
+      background: var(--bg-body);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <script>
+    if (!sessionStorage.getItem('isAdmin')) {
+      window.location.href = 'admin-login.html';
+    }
+  </script>
+
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <h2 style="color: var(--primary); margin-bottom: 2rem; text-align: center;">لوحة التحكم</h2>
+      <button class="nav-btn active" data-target="sec-general">إعدادات عامة</button>
+      <button class="nav-btn" data-target="sec-home">الصفحة الرئيسية</button>
+      <button class="nav-btn" data-target="sec-personal">البيانات الشخصية</button>
+      <button class="nav-btn" data-target="sec-elements">عناصر الأداء</button>
+      <button class="nav-btn" data-target="sec-evaluation">نسب تقييم الأداء</button>
+      <button class="nav-btn" data-target="sec-textpages">الصفحات النصية</button>
+      
+      <div style="margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+        <button class="btn btn-secondary w-full mb-2" id="save-all-btn">حفظ التعديلات</button>
+        <button class="btn btn-outline w-full mb-2" onclick="window.location.href='index.html'">معاينة الموقع</button>
+        <button class="nav-btn text-center" style="color: #ef4444;" id="logout-btn">تسجيل الخروج</button>
+      </div>
+    </aside>
+
+    <main class="admin-content">
+      <div class="card">
+        
+        <!-- General Settings -->
+        <div id="sec-general" class="admin-section active">
+          <h3 class="mb-4 text-primary">الإعدادات العامة</h3>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>اللون الأساسي (أزرق)</label>
+              <input type="color" id="set-primary-color" class="form-control" style="height: 50px;">
+            </div>
+            <div class="form-group">
+              <label>اللون الثانوي (أخضر)</label>
+              <input type="color" id="set-secondary-color" class="form-control" style="height: 50px;">
+            </div>
+            <div class="form-group">
+              <label>المظهر الافتراضي</label>
+              <select id="set-theme" class="form-control">
+                <option value="light">فاتح</option>
+                <option value="dark">داكن</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>إظهار زر الإدارة</label>
+              <select id="set-show-admin" class="form-control">
+                <option value="true">نعم, أظهر الزر</option>
+                <option value="false">لا, أخف الزر</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>لون خط البيانات (القيم)</label>
+              <input type="color" id="set-data-color" class="form-control" style="height: 50px;">
+            </div>
+            <div class="form-group">
+              <label>لون أيقونات الصناديق العلوية</label>
+              <input type="color" id="set-icon-color" class="form-control" style="height: 50px;">
+            </div>
+          </div>
+          
+          <div class="grid-2">
+            <div class="form-group">
+              <label>رابط صورة الخلفية</label>
+              <div style="display: flex; gap: 0.5rem;">
+                <input type="text" id="set-bg-image" class="form-control" placeholder="أدخل رابط الصورة (https://...)">
+                <button type="button" class="btn btn-secondary" onclick="clearBgImage()" style="white-space: nowrap;">حذف</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>مستوى شفافية الخلفية (الوضوح)</label>
+              <div style="display: flex; align-items: center; gap: 1rem;">
+                <input type="range" id="set-bg-opacity" min="0" max="1" step="0.1" class="form-control" style="flex: 1;">
+                <span id="bg-opacity-val">0.7</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Home Page Settings -->
+        <div id="sec-home" class="admin-section">
+          <h3 class="mb-4 text-primary">محتوى الصفحة الرئيسية</h3>
+          
+          <div class="form-group">
+            <label>عنوان الموقع</label>
+            <input type="text" id="home-title" class="form-control">
+          </div>
+          <div class="form-group">
+            <label>الوصف</label>
+            <textarea id="home-desc" class="form-control" rows="3"></textarea>
+          </div>
+          
+          <div class="grid-2">
+            <div class="form-group"><label>المنطقة التعليمية</label><input type="text" id="home-region" class="form-control"></div>
+            <div class="form-group"><label>المدرسة</label><input type="text" id="home-school" class="form-control"></div>
+            <div class="form-group"><label>إعداد المعلمة</label><input type="text" id="home-teacher" class="form-control"></div>
+            <div class="form-group"><label>مديرة المدرسة</label><input type="text" id="home-principal" class="form-control"></div>
+          </div>
+
+          <div class="form-group mt-4">
+            <label>الرؤية</label>
+            <textarea id="home-vision" class="form-control" rows="2"></textarea>
+          </div>
+          <div class="form-group">
+            <label>الرسالة</label>
+            <textarea id="home-mission" class="form-control" rows="2"></textarea>
+          </div>
+          <div class="form-group">
+            <label>رسالة المعلمة</label>
+            <textarea id="home-message" class="form-control" rows="2"></textarea>
+          </div>
+
+        </div>
+
+        <!-- Personal Info Settings -->
+        <div id="sec-personal" class="admin-section">
+          <h3 class="mb-4 text-primary">البيانات الشخصية</h3>
+          <div id="personal-list"></div>
+        </div>
+
+        <!-- Performance Elements Settings -->
+        <div id="sec-elements" class="admin-section">
+          <h3 class="mb-4 text-primary">عناصر الأداء والشواهد</h3>
+          <div class="mb-4">
+            <select id="elements-select" class="form-control">
+              <!-- Loaded via JS -->
+            </select>
+          </div>
+          
+          <div id="element-editor" style="display: none;">
+            <div class="form-group">
+              <label>عنوان العنصر</label>
+              <input type="text" id="elem-title" class="form-control">
+            </div>
+            <div class="form-group">
+              <label>رابط Google Drive (مجلد الشواهد)</label>
+              <input type="url" dir="ltr" id="elem-drive" class="form-control">
+            </div>
+            
+            <h4 class="mt-4 mb-2">الخانات الست (Checkboxes)</h4>
+            <div id="elem-fields">
+              <!-- JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Evaluation Items Settings (New) -->
+        <div id="sec-evaluation" class="admin-section">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h3 class="text-primary mb-0">تقييم الأداء (النسب)</h3>
+            <button class="btn btn-secondary" id="add-evaluation-btn" style="padding: 0.5rem 1rem; font-size: 0.875rem;">+ إضافة عنصر جديد</button>
+          </div>
+          <div id="evaluation-list"></div>
+        </div>
+
+        <!-- Text Pages Settings (New) -->
+        <div id="sec-textpages" class="admin-section">
+          <h3 class="mb-4 text-primary">تعديل الصفحات الفرعية</h3>
+          <div id="textpages-list"></div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="js/store.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
